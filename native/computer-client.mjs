@@ -196,7 +196,26 @@ export function createComputerTarget(io) {
       return { ...observation, screenshot };
     },
     click: (at, options) => action("click", [at, options]),
-    drag: (from, to) => action("drag", [from, to]),
+    drag: async (from, to) => {
+      if (!("from" in from))
+        return action("drag", [from, to]);
+      const { from: a, to: b, steps } = from;
+      if (!a || !b || ![a.x, a.y, b.x, b.y].every(Number.isFinite) || to !== undefined)
+        throw Error("Use stage.drag([x,y],[x,y]) or {from:{x,y},to:{x,y},steps}.");
+      if (steps === undefined)
+        return action("drag", [[a.x, a.y], [b.x, b.y]]);
+      if (!Number.isInteger(steps) || steps < 1 || steps > 120)
+        throw Error("Use 1 to 120 drag steps.");
+      const path = Array.from({ length: steps }, (_, i) => [a.x + (b.x - a.x) * (i + 1) / steps, a.y + (b.y - a.y) * (i + 1) / steps]);
+      await action("pointerDown", [[a.x, a.y]]);
+      try {
+        await action("pointerMove", [path]);
+        return await action("pointerUp", []);
+      } catch (error) {
+        await action("cancelGesture", []);
+        throw error;
+      }
+    },
     pointerDown: (at, options) => action("pointerDown", [at, options]),
     pointerMove: (path, options) => action("pointerMove", [typeof path[0] === "number" ? [path] : path, options]),
     pointerUp: () => action("pointerUp", []),
@@ -232,10 +251,41 @@ export function createComputerTarget(io) {
     }
     return io.request("compareScreenshots", [{ ...options, before: `data:image/png;base64,${before.toString("base64")}`, after: `data:image/png;base64,${after.toString("base64")}` }]);
   };
+  const recordings = io.recordings ?? new Map;
+  function recordingId(value) {
+    const name = typeof value === "object" ? value.id : value;
+    if (name)
+      return recordings.get(name) ?? name;
+    if (recordings.size !== 1)
+      throw Error("Specify the recording handle or its id.");
+    return recordings.values().next().value;
+  }
+  async function endRecording(method, value, options) {
+    const id = recordingId(value);
+    const result = await io.request(method, options ? [id, options] : [id], "service");
+    for (const [name, job] of recordings)
+      if (job === id)
+        recordings.delete(name);
+    return result;
+  }
+  target.recordingStatus = async (value) => io.request("recordingStatus", [recordingId(value)]);
+  target.stopRecording = async (value, options) => endRecording("stopRecording", value, options);
+  target.cancelRecording = async (value) => endRecording("cancelRecording", value);
   target.startRecording = async (options = {}) => {
-    const id = io.id();
-    await io.request("startRecording", [{ ...options, id }], "service");
-    return { id, stop: () => io.request("stopRecording", [id], "service"), finished: () => io.request("stopRecording", [id, { waitForEnd: true }], "service"), cancel: () => io.request("cancelRecording", [id], "service"), status: () => io.request("recordingStatus", [id]) };
+    const name = options.id ?? io.id();
+    if (typeof name !== "string" || !name.trim() || name.length > 128)
+      throw Error("Use a nonempty recording name of at most 128 characters.");
+    if (recordings.has(name))
+      throw Error("A recording with this name already exists. Check its status or finish it first.");
+    const id = /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(name) ? name : io.id();
+    recordings.set(name, id);
+    try {
+      await io.request("startRecording", [{ ...options, id }], "service");
+    } catch (error) {
+      recordings.delete(name);
+      throw error;
+    }
+    return { id, stop: () => endRecording("stopRecording", id), finished: () => endRecording("stopRecording", id, { waitForEnd: true }), cancel: () => endRecording("cancelRecording", id), status: () => io.request("recordingStatus", [id]) };
   };
   const handle = (id) => {
     const read = (method, options = {}) => io.request(method, [{ ...options, target: id }]);
@@ -315,7 +365,7 @@ Methods: ${Object.keys(target).sort().join(", ")}`;
       const topic = Object.hasOwn(workflows, method) ? workflows[method] : undefined;
       const capability = Object.hasOwn(capabilities, method) && Object.hasOwn(target, method) ? capabilities[method] : undefined;
       if (capability) {
-        const signature = `stage.${method} arguments: ${capability.args} → ${capability.result} (${capability.effect}, ${capability.delivery})`;
+        const signature = method === "startRecording" ? 'const job = await stage.startRecording({target, duration:10, clock:"realtime", fps:30, container:"mp4"}); perform actions, then await job.finished() for the saved file or await job.stop() to end early. job.status() and job.cancel() use its id. An optional id names the job in this session.' : `stage.${method} arguments: ${capability.args} → ${capability.result} (${capability.effect}, ${capability.delivery})`;
         const rule = capability.writeWhen;
         const scope = rule ? `${capability.scope}; write when ${rule.field} is ${rule.present ? "present" : "absent"} (inspect before retry)` : `${capability.scope}; ${capability.replay}`;
         const details = `Owner: ${capability.owner}. Lifetime: ${capability.lifetime}. Scope: ${scope}. ${capability.recovery}${capability.clientOptions ? ` Client options: ${capability.clientOptions.join(", ")}.` : ""}`;
