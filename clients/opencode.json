@@ -1,0 +1,9 @@
+{
+	"mcp": {
+		"hyprtools": {
+			"type": "remote",
+			"url": "https://mcp.hypertool.app/mcp",
+			"enabled": true
+		}
+	}
+}

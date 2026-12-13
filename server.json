@@ -1,0 +1,25 @@
+{
+	"$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+	"name": "io.github.hypertool-commons/hyprtools",
+	"title": "Hyprtools.app",
+	"version": "1.0.0",
+	"description": "Build, inspect and export interactive visuals in your cloud Studio projects.",
+	"websiteUrl": "https://hypertool.app/integrations/mcp",
+	"repository": {
+		"url": "https://github.com/hypertool-commons/hyprtools-integrations",
+		"source": "github"
+	},
+	"icons": [
+		{
+			"src": "https://raw.githubusercontent.com/hypertool-commons/hyprtools-integrations/main/plugins/hyprtools/assets/logo.png",
+			"mimeType": "image/png",
+			"sizes": ["512x512"]
+		}
+	],
+	"remotes": [
+		{
+			"type": "streamable-http",
+			"url": "https://mcp.hypertool.app/mcp"
+		}
+	]
+}

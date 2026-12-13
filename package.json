@@ -1,0 +1,26 @@
+{
+	"name": "hyprtools-app",
+	"version": "1.0.0",
+	"description": "Hyprtools.app — Build, inspect and export interactive visuals in your cloud Studio projects.",
+	"keywords": [
+		"pi-package",
+		"mcp",
+		"hyprtools",
+		"visual-design"
+	],
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/hypertool-commons/hyprtools-integrations.git"
+	},
+	"homepage": "https://hypertool.app/integrations/mcp",
+	"files": [
+		"plugins/hyprtools/skills",
+		"plugins/hyprtools/assets"
+	],
+	"pi": {
+		"skills": [
+			"./plugins/hyprtools/skills"
+		],
+		"image": "https://raw.githubusercontent.com/hypertool-commons/hyprtools-integrations/main/plugins/hyprtools/assets/logo.png"
+	}
+}

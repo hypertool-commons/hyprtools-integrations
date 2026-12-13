@@ -1,0 +1,10 @@
+{
+	"name": "hyprtools",
+	"version": "1.0.0",
+	"description": "Build, inspect and export interactive visuals in your cloud Studio projects.",
+	"author": {
+		"name": "Hyprtools.app"
+	},
+	"homepage": "https://hypertool.app/integrations/mcp",
+	"repository": "https://github.com/hypertool-commons/hyprtools-integrations"
+}

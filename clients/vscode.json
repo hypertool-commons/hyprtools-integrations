@@ -1,0 +1,8 @@
+{
+	"servers": {
+		"hyprtools": {
+			"type": "http",
+			"url": "https://mcp.hypertool.app/mcp"
+		}
+	}
+}

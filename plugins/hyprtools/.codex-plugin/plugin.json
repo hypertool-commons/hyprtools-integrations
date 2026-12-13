@@ -1,0 +1,28 @@
+{
+	"name": "hyprtools",
+	"version": "1.0.0",
+	"description": "Build, inspect and export interactive visuals in your cloud Studio projects.",
+	"author": {
+		"name": "Hyprtools.app"
+	},
+	"homepage": "https://hypertool.app/integrations/mcp",
+	"repository": "https://github.com/hypertool-commons/hyprtools-integrations",
+	"skills": "./skills/",
+	"mcpServers": "./.mcp.json",
+	"interface": {
+		"displayName": "Hyprtools.app",
+		"shortDescription": "Build and review interactive visuals",
+		"longDescription": "Build, inspect and export interactive visuals in your cloud Studio projects.",
+		"developerName": "Hyprtools.app",
+		"category": "Productivity",
+		"websiteURL": "https://hypertool.app/integrations/mcp",
+		"privacyPolicyURL": "https://hypertool.app/privacy",
+		"supportURL": "https://github.com/hypertool-commons/hyprtools-integrations/issues",
+		"logo": "./assets/logo.png",
+		"composerIcon": "./assets/composer-icon.svg",
+		"defaultPrompt": [
+			"List my Studio projects.",
+			"Inspect the current canvas without changing it."
+		]
+	}
+}

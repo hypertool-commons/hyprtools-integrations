@@ -1,0 +1,7 @@
+{
+	"mcpServers": {
+		"hyprtools": {
+			"httpUrl": "https://mcp.hypertool.app/mcp"
+		}
+	}
+}

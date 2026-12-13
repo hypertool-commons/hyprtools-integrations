@@ -1,0 +1,20 @@
+{
+	"name": "hyprtools",
+	"interface": {
+		"displayName": "Hyprtools.app"
+	},
+	"plugins": [
+		{
+			"name": "hyprtools",
+			"source": {
+				"source": "local",
+				"path": "./plugins/hyprtools"
+			},
+			"policy": {
+				"installation": "AVAILABLE",
+				"authentication": "ON_INSTALL"
+			},
+			"category": "Productivity"
+		}
+	]
+}
