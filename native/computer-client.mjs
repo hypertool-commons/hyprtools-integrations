@@ -78,10 +78,11 @@ function observations(io) {
         if (!Number.isInteger(columns) || !Number.isInteger(rows) || columns < 1 || rows < 1 || columns * rows > 12 || columns > view.width || rows > view.height)
           throw Error("Use 1–12 nonempty tiles.");
         const parts = [];
+        const crop = io.bindSequence?.(view.crop) ?? view.crop;
         for (let j = 0;j < rows; j++)
           for (let i = 0;i < columns; i++) {
             const x = Math.floor(i * view.width / columns), y = Math.floor(j * view.height / rows);
-            parts.push(await view.crop({ x, y, width: Math.floor((i + 1) * view.width / columns) - x, height: Math.floor((j + 1) * view.height / rows) - y }));
+            parts.push(await crop({ x, y, width: Math.floor((i + 1) * view.width / columns) - x, height: Math.floor((j + 1) * view.height / rows) - y }));
           }
         return parts;
       },
@@ -207,12 +208,13 @@ export function createComputerTarget(io) {
       if (!Number.isInteger(steps) || steps < 1 || steps > 120)
         throw Error("Use 1 to 120 drag steps.");
       const path = Array.from({ length: steps }, (_, i) => [a.x + (b.x - a.x) * (i + 1) / steps, a.y + (b.y - a.y) * (i + 1) / steps]);
-      await action("pointerDown", [[a.x, a.y]]);
+      const send = io.bindSequence?.(action) ?? action;
+      await send("pointerDown", [[a.x, a.y]]);
       try {
-        await action("pointerMove", [path]);
-        return await action("pointerUp", []);
+        await send("pointerMove", [path]);
+        return await send("pointerUp", []);
       } catch (error) {
-        await action("cancelGesture", []);
+        await send("cancelGesture", []);
         throw error;
       }
     },
