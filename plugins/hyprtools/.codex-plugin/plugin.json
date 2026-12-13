@@ -1,6 +1,6 @@
 {
 	"name": "hyprtools",
-	"version": "1.0.0",
+	"version": "1.0.1",
 	"description": "Build, inspect and export interactive visuals in your cloud Studio projects.",
 	"author": {
 		"name": "Hyprtools.app"
@@ -19,10 +19,18 @@
 		"privacyPolicyURL": "https://hypertool.app/privacy",
 		"supportURL": "https://github.com/hypertool-commons/hyprtools-integrations/issues",
 		"logo": "./assets/logo.png",
-		"composerIcon": "./assets/composer-icon.svg",
+		"composerIcon": "./assets/icon.png",
 		"defaultPrompt": [
 			"List my Studio projects.",
 			"Inspect the current canvas without changing it."
+		],
+		"composerIconDark": "./assets/icon-dark.png",
+		"logoDark": "./assets/logo-dark.png",
+		"capabilities": [
+			"List Studio projects",
+			"Inspect rendered frames",
+			"Edit visuals",
+			"Export artifacts"
 		]
 	}
 }

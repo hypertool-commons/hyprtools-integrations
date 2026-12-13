@@ -1,6 +1,6 @@
 {
 	"name": "hyprtools-app",
-	"version": "1.0.0",
+	"version": "1.0.1",
 	"description": "Hyprtools.app — Build, inspect and export interactive visuals in your cloud Studio projects.",
 	"keywords": [
 		"pi-package",

@@ -8,7 +8,7 @@
 			"name": "hyprtools",
 			"description": "Build, inspect and export interactive visuals in your cloud Studio projects.",
 			"source": "./plugins/hyprtools",
-			"version": "1.0.0"
+			"version": "1.0.1"
 		}
 	],
 	"metadata": {

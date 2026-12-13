@@ -33,6 +33,23 @@ codex mcp add hyprtools --url https://mcp.hypertool.app/mcp
 codex mcp login hyprtools
 ```
 
+## Native Stage for Codex desktop
+
+The optional native adapter adds `cua.getApp` access to an installed Computer Use plugin. It is not required for remote MCP. It does not install a custom sandbox, change trust roots or grant access to other apps.
+
+1. Install [Bun](https://bun.sh/) and enable Computer Use in the ChatGPT desktop app. Clone this repository. Review the scripts under `native/` before installing them. The installer writes versioned files and updates the Computer Use plugin configuration under `CODEX_HOME` (default `~/.codex`).
+2. For an existing local Stage broker run `bun native/install-codex-plugin.ts`. For cloud projects create a scoped token in Studio's Agent access panel, then use this Bash command from the repository root:
+
+```bash
+read -rs -p 'Studio token: ' grant; echo
+printf '%s' "$grant" | bun native/install-codex-plugin.ts --cloud
+unset grant
+```
+
+3. Restart Computer Use. In Codex, ask it to run `await cua.listApps()` and pick the `hypertool-stage:` ID of the project. Use the same handle for local and cloud work. If both paths list one project, the attached local Stage takes precedence. If ownership changes, obtain the handle again. The first cloud call can take several minutes to wake the project.
+
+The cloud option verifies the token against `https://mcp.hypertool.app/mcp` and stores it in a user-only file, `hyprtools-cloud-token`, in `CODEX_HOME`. It does not place the token in plugin configuration or expose it to the model. Use `bun native/install-codex-plugin.ts --disconnect-cloud` to remove the saved credential and revoke it in Studio. Reinstall the adapter after an upstream Computer Use plugin update if needed.
+
 ## Pi
 
 ```sh
